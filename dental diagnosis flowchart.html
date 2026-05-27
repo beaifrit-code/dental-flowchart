@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>歯科診断補助フローチャート</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg-primary: #ffffff; --bg-secondary: #f5f4f1; --bg-tertiary: #eceae5;
+    --text-primary: #1a1917; --text-secondary: #5a5855; --text-tertiary: #9a9895;
+    --border: rgba(0,0,0,0.1); --border-strong: rgba(0,0,0,0.2);
+    --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px;
+    --purple: #534AB7; --purple-light: #EEEDFE; --purple-mid: #CECBF6; --purple-dark: #3C3489;
+    --teal: #0F6E56; --teal-light: #E1F5EE;
+    --amber: #BA7517; --amber-light: #FAEEDA;
+    --red: #A32D2D; --red-light: #FCEBEB;
+    --coral: #993C1D; --coral-light: #FAECE7;
+    --green: #1D9E75; --green-light: #E1F5EE;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1c1b19; --bg-secondary: #252420; --bg-tertiary: #2e2c28;
+      --text-primary: #f0ede8; --text-secondary: #a8a5a0; --text-tertiary: #6a6865;
+      --border: rgba(255,255,255,0.1); --border-strong: rgba(255,255,255,0.2);
+      --purple-light: #26215C; --purple-mid: #3C3489;
+      --teal-light: #04342C; --amber-light: #412402;
+      --red-light: #501313; --coral-light: #4A1B0C; --green-light: #04342C;
+    }
+  }
+  body { font-family: 'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif; background: var(--bg-secondary); color: var(--text-primary); min-height: 100vh; padding: 24px 16px 48px; }
+  .page-header { max-width: 680px; margin: 0 auto 28px; }
+  .header-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--purple); background: var(--purple-light); border: 0.5px solid var(--purple-mid); padding: 4px 12px; border-radius: 20px; margin-bottom: 12px; }
+  h1 { font-size: 22px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; line-height: 1.3; }
+  .header-sub { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+  .container { max-width: 680px; margin: 0 auto; background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-xl); overflow: hidden; }
+  .inner { padding: 24px 24px 20px; }
+  .step-nav { display: flex; align-items: center; gap: 6px; margin-bottom: 24px; flex-wrap: wrap; }
+  .step-dot { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; border: 0.5px solid var(--border-strong); background: var(--bg-secondary); color: var(--text-secondary); flex-shrink: 0; transition: all .2s; }
+  .step-dot.clickable { cursor: pointer; }
+  .step-dot.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .step-dot.done { background: var(--teal); border-color: var(--teal); color: #fff; cursor: pointer; }
+  .step-dot.skipped { background: var(--bg-tertiary); border-color: var(--border); color: var(--text-tertiary); }
+  .step-sep { flex: 1; height: 1px; background: var(--border); min-width: 6px; max-width: 32px; }
+  .question-card { background: var(--bg-secondary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 20px 20px 16px; margin-bottom: 16px; }
+  .step-label { font-size: 10px; color: var(--text-tertiary); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+  .question { font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 16px; line-height: 1.5; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn { display: flex; align-items: center; gap: 10px; background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 10px 14px; cursor: pointer; font-size: 13px; color: var(--text-primary); text-align: left; transition: border-color .15s, background .15s; font-family: inherit; width: 100%; }
+  .opt-btn:hover { border-color: var(--border-strong); background: var(--bg-tertiary); }
+  .opt-btn.selected { border-color: var(--purple); background: var(--purple-light); color: var(--purple-dark); }
+  .opt-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; background: var(--bg-secondary); border: 0.5px solid var(--border); }
+  .opt-btn.selected .opt-icon { background: var(--purple-mid); border-color: var(--purple); }
+  .skip-note { font-size: 12px; color: var(--text-tertiary); margin-top: 10px; padding: 8px 12px; background: var(--bg-primary); border-radius: var(--radius-md); border: 0.5px solid var(--border); line-height: 1.5; }
+  .nav-row { display: flex; gap: 8px; margin-top: 8px; }
+  .btn { padding: 9px 18px; border-radius: var(--radius-md); border: 0.5px solid var(--border-strong); background: transparent; font-size: 13px; font-weight: 500; color: var(--text-primary); cursor: pointer; transition: background .15s; font-family: inherit; }
+  .btn:hover { background: var(--bg-secondary); }
+  .btn-primary { background: var(--purple); border-color: var(--purple); color: #fff; margin-left: auto; }
+  .btn-primary:hover { background: var(--purple-dark); }
+  .btn-primary:disabled { opacity: .35; cursor: not-allowed; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .result-panel { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 16px; }
+  .result-header { padding: 18px 20px 16px; border-bottom: 0.5px solid var(--border); }
+  .diagnosis-badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; }
+  .confidence-bar-wrap { margin: 10px 0 4px; }
+  .confidence-label { font-size: 11px; color: var(--text-tertiary); margin-bottom: 4px; }
+  .confidence-bar { height: 4px; background: var(--bg-tertiary); border-radius: 2px; overflow: hidden; }
+  .confidence-fill { height: 100%; border-radius: 2px; transition: width .4s; }
+  .result-title { font-size: 17px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+  .result-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+  .xray-finding { margin-top: 10px; padding: 8px 12px; background: var(--bg-secondary); border-radius: var(--radius-md); border-left: 3px solid var(--amber); font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .xray-finding strong { color: var(--amber); font-size: 11px; display: block; margin-bottom: 2px; }
+  .instruments-section { padding: 16px 20px; border-bottom: 0.5px solid var(--border); }
+  .section-title { font-size: 10px; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 12px; }
+  .instrument-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+  .instrument-card { border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; display: flex; gap: 8px; align-items: flex-start; background: var(--bg-secondary); }
+  .inst-icon { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+  .inst-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .inst-use { font-size: 11px; color: var(--text-secondary); margin-top: 2px; line-height: 1.4; }
+  .summary-path { padding: 12px 20px; font-size: 11px; color: var(--text-tertiary); line-height: 1.6; }
+  .med-section { padding: 16px 20px; border-bottom: 0.5px solid var(--border); }
+  .med-card { border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 8px; background: var(--bg-secondary); }
+  .med-name { font-size: 13px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+  .med-detail { font-size: 11px; color: var(--text-secondary); margin-top: 3px; line-height: 1.5; }
+  .med-confirm { margin-top: 10px; padding: 8px 12px; background: var(--red-light); border-radius: var(--radius-md); border-left: 3px solid var(--red); font-size: 12px; color: var(--red); line-height: 1.5; font-weight: 500; }
+  .page-footer { max-width: 680px; margin: 16px auto 0; font-size: 11px; color: var(--text-tertiary); text-align: center; line-height: 1.6; }
+  @media (max-width: 520px) { body { padding: 16px 12px 40px; } .inner { padding: 16px 16px 14px; } .instrument-grid { grid-template-columns: 1fr; } h1 { font-size: 18px; } }
+</style>
+</head>
+<body>
+<div class="page-header">
+  <div class="header-badge">🦷 歯科診断補助ツール</div>
+  <h1>症状別 診断フローチャート</h1>
+  <p class="header-sub">新人衛生士・アシスタント向け。電話対応からユニットサイドまで対応。最大5ステップで診断精度を高めます。</p>
+</div>
+<div class="container">
+  <div class="inner">
+    <div class="step-nav" id="stepNav"></div>
+    <div id="panels"></div>
+  </div>
+</div>
+<div class="page-footer">本ツールは診断の補助を目的としています。最終的な診断・治療方針は担当歯科医師の判断に従ってください。</div>
+
+<script defer>
+// ── Step definitions ──────────────────────────────────────────────
+const STEPS = [
+  {
+    id: 'chief', label: 'S1', title: '主訴',
+    question: '主訴・来院理由はどれですか？',
+    options: [
+      { icon: '😣', text: '痛み・違和感', value: 'pain' },
+      { icon: '🩸', text: '歯肉の出血・腫れ', value: 'perio' },
+      { icon: '🕳️', text: '歯が欠けた・穴がある', value: 'caries' },
+      { icon: '🦷', text: 'グラつき・歯周症状', value: 'mobility' },
+      { icon: '👁️', text: '口腔内の変色・腫瘤', value: 'lesion' },
+      { icon: '🌡️', text: '腫れ・発熱・膿', value: 'abscess' },
+      { icon: '🦷', text: '義歯・補綴のトラブル', value: 'denture' },
+      { icon: '😬', text: '顎の痛み・口が開かない', value: 'tmd' },
+    ]
+  },
+  {
+    id: 'detail', label: 'S2', title: '詳細',
+    question: null, options: [] // dynamic
+  },
+  {
+    id: 'duration', label: 'S3', title: '経過',
+    question: '症状はいつ頃から続いていますか？',
+    options: [
+      { icon: '⚡', text: '今日・突然', value: 'acute' },
+      { icon: '📅', text: '数日〜1週間', value: 'subacute' },
+      { icon: '🗓️', text: '1ヶ月以上・慢性的', value: 'chronic' },
+      { icon: '❓', text: 'わからない・不明', value: 'unknown' },
+    ]
+  },
+  {
+    id: 'xray', label: 'S4', title: 'X線',
+    question: 'レントゲン（X線）像はありますか？',
+    options: [
+      { icon: '🩻', text: 'あり・撮影済み', value: 'yes' },
+      { icon: '📵', text: 'なし（電話対応・未撮影）', value: 'no' },
+    ]
+  },
+  {
+    id: 'xray_finding', label: 'S5', title: '像の特徴',
+    question: 'X線像の所見を選んでください（複数選択可）',
+    options: [], // dynamic per chief
+    multi: true
+  },
+];
+
+const detailMap = {
+  pain: { q: '痛みの性状はどれですか？', opts: [
+    { icon: '❄️', text: '冷たいもので一時的にしみる', value: 'cold_brief' },
+    { icon: '🔥', text: '冷温どちらでも長引く痛み', value: 'lingering' },
+    { icon: '🔨', text: '咬むと痛い・叩くと響く', value: 'percussion' },
+    { icon: '💤', text: '自発痛・夜間痛がある', value: 'spontaneous' },
+  ]},
+  perio: { q: '歯肉の状態を詳しく教えてください', opts: [
+    { icon: '🩸', text: 'ブラッシングで出血のみ', value: 'bleeding_only' },
+    { icon: '💧', text: '排膿・ポケットが深い感じ', value: 'suppuration' },
+    { icon: '🔴', text: '急性的な腫れ・痛みを伴う', value: 'acute_perio' },
+  ]},
+  caries: { q: '視覚的所見はどれですか？', opts: [
+    { icon: '🤍', text: '白濁・脱灰のみ（穴なし）', value: 'white_spot' },
+    { icon: '🟫', text: '褐色変色・小さな穴', value: 'early_caries' },
+    { icon: '⬛', text: '大きな崩壊・歯髄近接の可能性', value: 'advanced_caries' },
+  ]},
+  mobility: { q: 'グラつきの程度はどのくらいですか？', opts: [
+    { icon: '1️⃣', text: '1度：わずかに動く', value: 'mob1' },
+    { icon: '2️⃣', text: '2度：側方に1mm以上動く', value: 'mob2' },
+    { icon: '3️⃣', text: '3度：垂直方向にも動く', value: 'mob3' },
+  ]},
+  lesion: { q: '粘膜・軟組織の所見はどれですか？', opts: [
+    { icon: '⚪', text: '白色病変（白板症など）', value: 'white_lesion' },
+    { icon: '🔴', text: '赤色病変・潰瘍', value: 'red_lesion' },
+    { icon: '🟠', text: '腫瘤・膨隆・色素沈着', value: 'swelling' },
+  ]},
+  abscess: { q: '感染・膿瘍の場所はどこですか？', opts: [
+    { icon: '🦷', text: '根尖付近（歯根端部）', value: 'periapical' },
+    { icon: '🌿', text: '歯肉縁（歯周ポケット由来）', value: 'periodontal_abscess' },
+    { icon: '😮', text: '顎・頸部まで波及の疑い', value: 'spreading' },
+  ]},
+  tmd: { q: '顎関節・咀嚼筋の症状はどれですか？', opts: [
+    { icon: '😣', text: '顎関節部の痛み（耳前部）', value: 'joint_pain' },
+    { icon: '🔊', text: '口を開けると音がする（クリック・ザラザラ）', value: 'joint_sound' },
+    { icon: '😮', text: '口が開きにくい・開口制限がある', value: 'limited_opening' },
+    { icon: '💪', text: 'こめかみ・頬・耳周辺が痛い（筋肉痛）', value: 'muscle_pain' },
+    { icon: '😴', text: '朝起きると顎が痛い・歯ぎしりの指摘がある', value: 'bruxism' },
+    { icon: '↔️', text: '顎がずれる・咬み合わせがおかしい', value: 'deviation' },
+  ]},
+  denture: { q: '義歯・補綴のトラブルはどれですか？', opts: [
+    { icon: '😣', text: '粘膜が痛い・当たる', value: 'sore_spot' },
+    { icon: '🔄', text: '義歯が外れやすい・浮く', value: 'retention' },
+    { icon: '😬', text: '咬めない・咬み合わせがおかしい', value: 'occlusion' },
+    { icon: '💥', text: '義歯が割れた・欠けた', value: 'fracture' },
+    { icon: '🔩', text: 'クラスプ・バネが変形・外れた', value: 'clasp' },
+    { icon: '🦷', text: '人工歯が外れた・すり減った', value: 'tooth_loss' },
+    { icon: '🤢', text: '口臭・汚れ・変色が気になる', value: 'hygiene' },
+    { icon: '😐', text: '話しにくい・発音がおかしい', value: 'phonetics' },
+    { icon: '👑', text: '被せ物・詰め物が外れた（クラウン・インレー・ブリッジ）', value: 'prosth_off' },
+  ]},
+};
+
+// X線所見の選択肢（主訴グループ別）
+const xrayFindingMap = {
+  // 痛み・歯髄・根尖系
+  pain_pulp: [
+    { icon: '⭕', text: '根尖部に透過像あり（暗い影）', value: 'periapical_rl' },
+    { icon: '🔘', text: '根尖部に不透過像あり（硬化像）', value: 'periapical_ro' },
+    { icon: '📏', text: 'う蝕が歯髄に近接している', value: 'caries_near_pulp' },
+    { icon: '📐', text: 'う蝕が歯髄に達している', value: 'caries_into_pulp' },
+    { icon: '🦴', text: '根尖周囲に骨吸収あり', value: 'apical_bone_loss' },
+    { icon: '✅', text: '根尖部に異常なし', value: 'normal_apex' },
+  ],
+  // 歯周・動揺系
+  perio: [
+    { icon: '📉', text: '水平性骨吸収（全体的に均一に低い）', value: 'horizontal_bl' },
+    { icon: '📊', text: '垂直性骨吸収（角状に深い）', value: 'vertical_bl' },
+    { icon: '🦴', text: '根分岐部に透過像あり', value: 'furcation_rl' },
+    { icon: '✅', text: '骨吸収なし・正常範囲', value: 'normal_bone' },
+  ],
+  // う蝕系
+  caries: [
+    { icon: '📏', text: 'う蝕が象牙質中層まで（歯髄と距離あり）', value: 'caries_mid' },
+    { icon: '📐', text: 'う蝕が歯髄に近接（残存象牙質薄い）', value: 'caries_near_pulp' },
+    { icon: '⭕', text: 'う蝕が歯髄に達している', value: 'caries_into_pulp' },
+    { icon: '✅', text: 'X線上では明確な病変なし', value: 'no_caries_xray' },
+  ],
+  // 根尖性膿瘍・感染系
+  abscess: [
+    { icon: '⭕', text: '根尖部に透過像あり（暗い影）', value: 'periapical_rl' },
+    { icon: '🌑', text: '透過像が大きい（嚢胞疑い）', value: 'large_rl' },
+    { icon: '🔘', text: '根尖部に不透過像（硬化像）', value: 'periapical_ro' },
+    { icon: '📉', text: '骨吸収パターンあり', value: 'bone_loss' },
+    { icon: '✅', text: '根尖部に明確な病変なし', value: 'normal_apex' },
+  ],
+  // 粘膜・腫脹系（X線有用性低いが選択肢提供）
+  lesion: [
+    { icon: '⭕', text: '骨内に透過像あり（嚢胞・腫瘍疑い）', value: 'bone_lesion_rl' },
+    { icon: '🔘', text: '骨内に不透過像あり（骨腫など）', value: 'bone_lesion_ro' },
+    { icon: '✅', text: 'X線上では骨に異常なし', value: 'normal_bone_xray' },
+  ],
+  // 顎関節症系
+  tmd: [
+    { icon: '⭕', text: '関節腔の狭小化・骨硬化像あり', value: 'tmd_sclerosis' },
+    { icon: '📉', text: '下顎頭の吸収・変形あり', value: 'condyle_resorption' },
+    { icon: '✅', text: 'パノラマ上では明確な骨変化なし', value: 'tmd_normal' },
+  ],
+  // 義歯系
+  denture: [
+    { icon: '📉', text: '顎骨の吸収が進んでいる', value: 'ridge_resorption' },
+    { icon: '🦷', text: '残存歯に異常あり（う蝕・骨吸収）', value: 'abutment_issue' },
+    { icon: '✅', text: 'X線上で特に異常なし', value: 'normal_denture_xray' },
+  ],
+};
+
+// 主訴→X線所見グループのマッピング
+function getXrayGroup(chief, detail) {
+  if (chief === 'pain') return 'pain_pulp';
+  if (chief === 'perio' || chief === 'mobility') return 'perio';
+  if (chief === 'caries') return 'caries';
+  if (chief === 'abscess') return 'abscess';
+  if (chief === 'lesion') return 'lesion';
+  if (chief === 'denture') return 'denture';
+  if (chief === 'tmd') return 'tmd';
+  return 'pain_pulp';
+}
+
+// ── Diagnosis DB ──────────────────────────────────────────────────
+// Key: chief|detail|duration  →  base diagnosis
+// X線所見は後からオーバーレイして精度を上げる
+
+function d(title, desc, type, instruments, confidence) {
+  return { title, desc, type, instruments, confidence: confidence || 70 };
+}
+
+const baseDx = {
+  'pain|cold_brief|acute':     d('初期う蝕 / 象牙質知覚過敏','C1–C2レベルの可能性。冷水で誘発・数秒で消失。歯髄応答は正常範囲内。','caries',['basic','caries_detect','sensitivity'],60),
+  'pain|cold_brief|subacute':  d('象牙質知覚過敏 / C2','歯頸部露出や楔状欠損の可能性。露出象牙細管からの刺激。','caries',['basic','caries_detect','sensitivity','perio_probe'],65),
+  'pain|cold_brief|chronic':   d('慢性う蝕 / 知覚過敏','第三象牙質形成で症状が軽減することも。経過観察と定期再評価が必要。','caries',['basic','caries_detect','xray'],60),
+  'pain|cold_brief|unknown':   d('う蝕 / 象牙質知覚過敏（経過不明）','経過不明のため急性・慢性どちらの可能性も排除できない。う蝕検知と歯髄診断で確認。','caries',['basic','caries_detect','sensitivity','xray'],50),
+  'pain|lingering|acute':      d('急性歯髄炎（不可逆性疑い）','冷温刺激で痛みが長引く（10秒以上）。不可逆性歯髄炎の可能性が高い。根管治療の検討が必要。','pulpitis',['basic','pulp_test','percussion','xray'],70),
+  'pain|lingering|subacute':   d('不可逆性歯髄炎','刺激除去後も疼痛持続。歯髄壊死への移行を確認。根管治療適応。','pulpitis',['basic','pulp_test','percussion','xray'],75),
+  'pain|lingering|chronic':    d('歯髄壊死 / 慢性歯髄炎','慢性経過で自発痛が軽減していても、歯髄はすでに壊死している可能性。根管治療適応。','pulpitis',['basic','pulp_test','percussion','xray','perio_probe'],70),
+  'pain|lingering|unknown':    d('歯髄炎（経過不明）','刺激後に痛みが長引く。歯髄診断・X線で可逆性・不可逆性を鑑別。','pulpitis',['basic','pulp_test','percussion','xray'],55),
+  'pain|percussion|acute':     d('根尖性歯周炎（急性期）','打診痛・圧痛が強い。歯髄由来か歯周由来かを鑑別。根尖部のX線確認必須。','periapical',['basic','pulp_test','percussion','xray','perio_probe'],70),
+  'pain|percussion|subacute':  d('慢性根尖性歯周炎','歯根肉芽腫や嚢胞の可能性。X線でperiapical radiolucency確認。','periapical',['basic','xray','pulp_test','percussion'],70),
+  'pain|percussion|chronic':   d('慢性根尖性歯周炎 / 嚢胞','X線での病変拡大に注意。急性転化のサインを見逃さない。','periapical',['basic','xray','pulp_test'],65),
+  'pain|percussion|unknown':   d('根尖性歯周炎（経過不明）','打診痛あり。急性・慢性の判別が困難。X線で根尖病変の有無を確認後、治療方針を決定。','periapical',['basic','pulp_test','percussion','xray','perio_probe'],55),
+  'pain|spontaneous|acute':    d('急性化膿性歯髄炎','激しい自発痛・夜間痛。根管治療の緊急対応が必要。全身状態も確認。','pulpitis',['basic','pulp_test','percussion','xray'],75),
+  'pain|spontaneous|subacute': d('亜急性歯髄炎 / 歯髄壊死移行期','痛みが断続的。歯髄応答の低下が見られることも。根管治療適応を検討。','pulpitis',['basic','pulp_test','xray'],70),
+  'pain|spontaneous|chronic':  d('慢性潰瘍性歯髄炎','慢性化で症状が軽減。歯髄ポリープの可能性も。根管治療が必要。','pulpitis',['basic','pulp_test','xray','perio_probe'],65),
+  'pain|spontaneous|unknown':  d('歯髄炎 / 歯髄壊死（経過不明）','自発痛の既往あり。経過不明なため歯髄の生死を確認。根管治療が必要な可能性が高い。','pulpitis',['basic','pulp_test','xray','percussion'],55),
+
+  'perio|bleeding_only|acute':     d('急性辺縁性歯肉炎','プラーク起因の急性歯肉炎。BOP陽性。スケーリングと口腔衛生指導が主体。','perio',['basic','perio_probe','scaler'],65),
+  'perio|bleeding_only|subacute':  d('辺縁性歯肉炎','POD浅く骨吸収なし。プラーク除去と生活習慣指導。','perio',['basic','perio_probe','scaler','xray'],65),
+  'perio|bleeding_only|chronic':   d('慢性辺縁性歯肉炎','慢性プラーク性歯肉炎。ポケット深さの定期記録が必要。','perio',['basic','perio_probe','scaler','xray'],70),
+  'perio|bleeding_only|unknown':   d('歯肉炎（経過不明）','出血のみで経過不明。基本検査でポケット深度・BOP・プラーク量を評価。','perio',['basic','perio_probe','scaler','xray'],50),
+  'perio|suppuration|acute':       d('急性歯周膿瘍','ポケット内排膿・強い腫脹。ドレナージと抗菌療法を検討。緊急対応。','perio',['basic','perio_probe','scaler','xray'],75),
+  'perio|suppuration|subacute':    d('慢性歯周炎（中等度〜重度）','ポケット深度4mm以上・骨吸収あり。SRPによる徹底的なデブライドメント必要。','perio',['basic','perio_probe','scaler','curette','xray'],75),
+  'perio|suppuration|chronic':     d('重度慢性歯周炎','骨吸収が進行。外科的治療の適応を検討。全身疾患との関連も確認。','perio',['basic','perio_probe','curette','scaler','xray'],75),
+  'perio|suppuration|unknown':     d('歯周炎（経過不明）','排膿あり。骨吸収の程度が不明なためX線とポケット検査で把握。','perio',['basic','perio_probe','scaler','curette','xray'],55),
+  'perio|acute_perio|acute':       d('急性壊死性潰瘍性歯肉炎（ANUG）','歯肉壊死・強い痛み・口臭。全身状態（発熱・免疫）の確認が必要。','perio',['basic','perio_probe','scaler'],70),
+  'perio|acute_perio|subacute':    d('急性歯周炎 / 歯周膿瘍','亜急性期。ドレナージ後の再評価と徹底的なSRPが必要。','perio',['basic','perio_probe','scaler','curette','xray'],70),
+  'perio|acute_perio|chronic':     d('慢性歯周炎（活動期）','慢性経過での活動期。支持骨の消失を定期X線でモニター。','perio',['basic','perio_probe','curette','xray'],70),
+  'perio|acute_perio|unknown':     d('急性歯周炎（経過不明）','急性症状があるが既往歴不明。応急処置後に詳細な歯周検査を実施。','perio',['basic','perio_probe','scaler','xray'],55),
+
+  'caries|white_spot|acute':      d('初期脱灰病変（白斑）','表面エナメル質の脱灰。フッ化物応用・再石灰化療法の適応。削合不要の段階。','caries',['basic','caries_detect'],65),
+  'caries|white_spot|subacute':   d('初期う蝕（C0〜C1）','う蝕活動性評価が重要。フッ化物塗布・食事指導で再石灰化を促進。','caries',['basic','caries_detect','xray'],65),
+  'caries|white_spot|chronic':    d('非活動性初期う蝕（停止性）','慢性化で色調が褐色・黒色に変化することも。定期的なモニタリング。','caries',['basic','caries_detect','xray'],70),
+  'caries|white_spot|unknown':    d('初期う蝕 / 白斑（経過不明）','脱灰病変の活動性が不明。う蝕活動性検査で進行リスクを評価後、再石灰化か修復かを判断。','caries',['basic','caries_detect','xray'],50),
+  'caries|early_caries|acute':    d('C2（象牙質う蝕）','象牙質に達するう蝕。コンポジットレジンまたはインレー修復の適応。','caries',['basic','caries_detect','xray','excavator'],70),
+  'caries|early_caries|subacute': d('C2（中等度う蝕）','歯髄への近接度をX線で確認。修復材の選択と辺縁の形成が必要。','caries',['basic','caries_detect','xray','excavator','pulp_test'],70),
+  'caries|early_caries|chronic':  d('慢性う蝕（C2）','進行が緩慢でも象牙質内部まで到達。第三象牙質形成の有無を確認。','caries',['basic','caries_detect','xray','excavator'],70),
+  'caries|early_caries|unknown':  d('C2う蝕（経過不明）','象牙質う蝕で経過不明。歯髄近接度をX線で確認し、修復治療の計画を立案。','caries',['basic','caries_detect','xray','excavator','pulp_test'],55),
+  'caries|advanced_caries|acute': d('C3〜C4（歯髄近接・歯冠崩壊）','歯髄炎または壊死の可能性。歯髄診断を行い根管治療または抜歯を検討。','pulpitis',['basic','pulp_test','percussion','xray','excavator'],70),
+  'caries|advanced_caries|subacute': d('C3（歯髄に達するう蝕）','根管治療適応。歯冠修復の見通しも含めた治療計画が必要。','pulpitis',['basic','pulp_test','xray','percussion'],75),
+  'caries|advanced_caries|chronic':  d('C4（残根）','歯冠部崩壊が著しい。保存の可否を総合判断。根管治療か抜歯の選択。','pulpitis',['basic','xray','pulp_test','percussion'],70),
+  'caries|advanced_caries|unknown':  d('C3〜C4（経過不明）','重度崩壊で経過不明。歯髄診断とX線で保存可能かを総合判断。根管治療または抜歯を検討。','pulpitis',['basic','pulp_test','xray','percussion','excavator'],55),
+
+  'mobility|mob1|acute':    d('歯周炎（軽度）/ 外傷性咬合','1度の動揺。POD・アタッチメントロスを確認。咬合調整の検討。','perio',['basic','perio_probe','xray','scaler'],65),
+  'mobility|mob1|subacute': d('軽度〜中等度歯周炎','骨吸収の評価が必要。SRP後の再評価で動揺の改善を確認。','perio',['basic','perio_probe','xray','scaler'],65),
+  'mobility|mob1|chronic':  d('慢性歯周炎（支持骨減少）','長期経過の骨吸収。咬合と歯周組織の定期評価。','perio',['basic','perio_probe','xray','curette'],70),
+  'mobility|mob1|unknown':  d('軽度動揺（経過不明）','動揺1度。歯周組織・骨吸収の評価が必要。X線とポケット検査で状況を把握。','perio',['basic','perio_probe','xray','scaler'],50),
+  'mobility|mob2|acute':    d('中等度歯周炎 / 歯根破折疑い','2度の動揺。外傷・破折の除外が必要。根管治療歯の状態も確認。','perio',['basic','perio_probe','xray','percussion','pulp_test'],65),
+  'mobility|mob2|subacute': d('中等度〜重度歯周炎','歯周外科の適応を検討。支柱歯としての予後判定が重要。','perio',['basic','perio_probe','xray','curette'],70),
+  'mobility|mob2|chronic':  d('重度慢性歯周炎','支持組織の著しい減少。保存困難例では抜歯を含む治療計画。','perio',['basic','perio_probe','xray','curette'],70),
+  'mobility|mob2|unknown':  d('中等度動揺（経過不明）','動揺2度。歯根破折や重度歯周炎の可能性。X線・歯髄診断・ポケット検査を行い予後を評価。','perio',['basic','perio_probe','xray','percussion','pulp_test'],50),
+  'mobility|mob3|acute':    d('重度動揺（垂直方向）','垂直方向の動揺は予後不良のサイン。全身疾患の関与も除外。','perio',['basic','perio_probe','xray'],70),
+  'mobility|mob3|subacute': d('重度歯周炎（抜歯適応の可能性）','支持骨の著しい喪失。抜歯後の補綴計画を含めた総合評価。','perio',['basic','perio_probe','xray'],75),
+  'mobility|mob3|chronic':  d('末期歯周炎','保存不可能な場合が多い。補綴・インプラントの計画立案。','perio',['basic','perio_probe','xray'],75),
+  'mobility|mob3|unknown':  d('重度動揺（経過不明）','動揺3度で経過不明。予後不良の可能性が高い。保存可能かを総合評価。','perio',['basic','perio_probe','xray'],55),
+
+  'lesion|white_lesion|acute':    d('外傷性潰瘍 / 摩擦性病変','急性の白色病変は外傷や刺激源を確認。2週間以内に消退しない場合は要精査。','mucosal',['basic','perio_probe'],60),
+  'lesion|white_lesion|subacute': d('口腔カンジダ症 / 白板症（前癌病変）','擦過可能かを確認。不擦過性白板症は生検適応。全身免疫状態も確認。','mucosal',['basic','perio_probe'],65),
+  'lesion|white_lesion|chronic':  d('白板症 / 扁平苔癬','慢性白色病変は悪性化リスクあり。定期観察または生検を強く推奨。専門医への紹介を検討。','mucosal',['basic','perio_probe'],70),
+  'lesion|white_lesion|unknown':  d('白色病変（経過不明）','発症時期不明の白色病変。擦過テストと視診で摩擦性か前癌病変かを鑑別。2週間以上持続なら要精査。','mucosal',['basic','perio_probe'],50),
+  'lesion|red_lesion|acute':      d('アフタ性潰瘍 / 急性潰瘍','辺縁が不規則な潰瘍は注意。大型・多発・難治性は要精査。疼痛緩和と経過観察。','mucosal',['basic','perio_probe'],60),
+  'lesion|red_lesion|subacute':   d('紅板症 / 亜急性潰瘍','紅板症は悪性化リスクが高い。2週間以上持続する場合は専門医紹介・生検適応。','mucosal',['basic','perio_probe'],65),
+  'lesion|red_lesion|chronic':    d('口腔癌の疑い / 慢性潰瘍','2週間以上消退しない潰瘍・硬結・固定・頸部リンパ節腫脹に注意。即座に専門医紹介。','urgent',['basic','perio_probe'],70),
+  'lesion|red_lesion|unknown':    d('赤色病変 / 潰瘍（経過不明）','経過不明の赤色病変・潰瘍。2週間以上持続の可能性を考慮し、悪性腫瘍を除外するため専門医紹介を検討。','mucosal',['basic','perio_probe'],50),
+  'lesion|swelling|acute':        d('嚢胞 / 膿瘍 / 急性腫脹','波動感・熱感の確認。膿瘍はドレナージが必要。画像診断で内部構造を評価。','mucosal',['basic','xray','perio_probe'],65),
+  'lesion|swelling|subacute':     d('線維腫 / 慢性腫脹','刺激性線維腫が多い。慢性的な摩擦・咬傷の関与を確認。原因除去後の経過観察。','mucosal',['basic','perio_probe'],65),
+  'lesion|swelling|chronic':      d('腫瘍性病変の疑い / 嚢胞','慢性経過の膨隆は画像診断が必須。良悪性の鑑別のため専門医紹介を検討。','mucosal',['basic','xray','perio_probe'],65),
+  'lesion|swelling|unknown':      d('腫脹・膨隆（経過不明）','経過不明の膨隆。画像診断で内部の性状（嚢胞・腫瘍・膿瘍）を確認。','mucosal',['basic','xray','perio_probe'],50),
+
+  'abscess|periapical|acute':    d('急性根尖性膿瘍','根尖部の急性感染。歯髄壊死が原発。排膿・根管治療（または抜歯）が適応。','periapical',['basic','xray','pulp_test','percussion'],75),
+  'abscess|periapical|subacute': d('亜急性根尖性膿瘍 / 根尖肉芽腫','急性期を過ぎた感染。根管治療で保存可能か評価。','periapical',['basic','xray','pulp_test'],70),
+  'abscess|periapical|chronic':  d('慢性根尖性膿瘍 / 歯根嚢胞','サイナストラクト（瘻孔）の有無を確認。X線で病変の大きさを評価。','periapical',['basic','xray'],70),
+  'abscess|periapical|unknown':  d('根尖性膿瘍（経過不明）','根尖部の感染で経過不明。X線・歯髄診断で状態を評価後、根管治療の適応を判断。','periapical',['basic','xray','pulp_test','percussion'],55),
+  'abscess|periodontal_abscess|acute':    d('急性歯周膿瘍','歯周ポケット由来の急性感染。排膿・デブライドメントが必要。抗菌薬を検討。','perio',['basic','perio_probe','scaler','xray'],75),
+  'abscess|periodontal_abscess|subacute': d('歯周膿瘍（亜急性）','ポケット内の持続感染。SRPと経過観察。全身疾患（糖尿病など）の関与を確認。','perio',['basic','perio_probe','scaler','curette','xray'],70),
+  'abscess|periodontal_abscess|chronic':  d('慢性歯周膿瘍','慢性化で骨吸収が進行。保存治療の限界を評価し外科適応を検討。','perio',['basic','perio_probe','curette','xray'],70),
+  'abscess|periodontal_abscess|unknown':  d('歯周膿瘍（経過不明）','歯周由来の感染で経過不明。ポケット検査とX線で骨吸収を評価し、治療方針を決定。','perio',['basic','perio_probe','scaler','xray'],55),
+  'abscess|spreading|acute':    d('⚠️ 蜂窩織炎 / 顎骨骨髄炎の疑い','顎・頸部・眼窩への波及は生命危機。即座に専門医（口外）・病院への緊急搬送を検討。','urgent',['basic','xray'],75),
+  'abscess|spreading|subacute': d('顎下隙・翼突下顎隙感染の疑い','開口障害・嚥下困難は気道閉塞リスク。緊急対応および口腔外科紹介が必要。','urgent',['basic','xray'],75),
+  'abscess|spreading|chronic':  d('慢性骨髄炎 / 蜂窩織炎後遺症','長期経過の顎骨感染。画像診断・培養・抗菌薬感受性試験が必要。','urgent',['basic','xray'],70),
+  'abscess|spreading|unknown':  d('⚠️ 顎顔面感染（経過不明）','波及範囲・経過が不明で危険。気道・開口・嚥下を直ちに確認。必要に応じ口腔外科へ緊急搬送。','urgent',['basic','xray'],55),
+
+  // ── 顎関節症（TMD）──
+  'tmd|joint_pain|acute':    d('顎関節症 I型 / 急性関節痛','関節包・靭帯の炎症。外傷・過開口が誘因のことが多い。安静・消炎鎮痛・温罨法が主体。','tmd',['basic','tmd_probe','articulating'],70),
+  'tmd|joint_pain|subacute': d('顎関節症 I型 / 亜急性関節痛','持続する関節部痛。咬合・姿勢・ストレスの関与を評価。スプリント療法を検討。','tmd',['basic','tmd_probe','articulating','splint'],70),
+  'tmd|joint_pain|chronic':  d('顎関節症 I型 / 慢性関節痛','慢性化した関節部痛。心理社会的因子の関与も評価。スプリント・理学療法・専門医紹介を検討。','tmd',['basic','tmd_probe','articulating','splint','xray'],70),
+  'tmd|joint_pain|unknown':  d('顎関節部痛（経過不明）','関節部痛の評価。触診・開口量・偏位を確認。X線で骨変化を確認。','tmd',['basic','tmd_probe','xray'],55),
+
+  'tmd|joint_sound|acute':   d('顎関節症 II型 / 関節円板転位（復位あり）','クリック音は円板の一時的な復位を示す。初期段階で可逆性あり。スプリント・開口練習を検討。','tmd',['basic','tmd_probe','splint'],70),
+  'tmd|joint_sound|subacute':d('顎関節症 II型 / 円板転位（復位あり〜なし移行期）','クリックが変化・消失している場合は復位なし転位への移行を疑う。専門医への紹介を検討。','tmd',['basic','tmd_probe','splint','xray'],70),
+  'tmd|joint_sound|chronic': d('顎関節症 II型 / 円板転位（復位なし）','クリックが消え開口制限が出現した場合。慢性転位。関節造影・MRIが確定診断に有効。専門医紹介。','tmd',['basic','tmd_probe','xray'],70),
+  'tmd|joint_sound|unknown': d('顎関節雑音（経過不明）','クリック・捻髪音の性状を確認。開口時・閉口時どちらで音がするかを記録。','tmd',['basic','tmd_probe'],55),
+
+  'tmd|limited_opening|acute':   d('急性開口障害（筋スパズム / 円板転位）','急な開口制限は筋スパズムまたは円板の前方転位（復位なし）。安静・温罨法・消炎鎮痛が第一選択。','tmd',['basic','tmd_probe'],75),
+  'tmd|limited_opening|subacute':d('亜急性開口障害','開口量の推移を記録（正常値40mm以上）。徐々に改善しない場合はスプリント・理学療法・専門医紹介。','tmd',['basic','tmd_probe','splint','xray'],70),
+  'tmd|limited_opening|chronic': d('慢性開口障害 / 線維性強直','長期の開口制限は関節内の線維化・強直を疑う。画像診断（CT・MRI）と専門医紹介が必要。','tmd',['basic','tmd_probe','xray'],70),
+  'tmd|limited_opening|unknown': d('開口障害（経過不明）','開口量を計測。偏位・疼痛の有無も確認。筋性か関節性かを鑑別。','tmd',['basic','tmd_probe'],55),
+
+  'tmd|muscle_pain|acute':   d('顎関節症 III型 / 急性咀嚼筋痛','咀嚼筋（側頭筋・咬筋）の急性炎症。過負荷・食いしばりが誘因。安静・温罨法・筋弛緩薬を検討。','tmd',['basic','tmd_probe','articulating'],70),
+  'tmd|muscle_pain|subacute':d('咀嚼筋痛 / 筋筋膜痛','持続する筋痛。トリガーポイントの確認。スプリント療法・理学療法・咬合調整を検討。','tmd',['basic','tmd_probe','articulating','splint'],70),
+  'tmd|muscle_pain|chronic': d('慢性筋筋膜痛症候群','慢性化した咀嚼筋痛。中枢性感作の関与も考慮。心理社会的評価・多職種連携・専門医紹介。','tmd',['basic','tmd_probe','splint'],65),
+  'tmd|muscle_pain|unknown': d('咀嚼筋痛（経過不明）','触診で筋の圧痛・硬結を確認。歯ぎしり・食いしばりの既往を聴取。','tmd',['basic','tmd_probe'],50),
+
+  'tmd|bruxism|acute':   d('急性ブラキシズム関連障害','朝の顎痛・頭痛。歯ぎしりや食いしばりが急激に増悪した可能性。スプリントの即時適用を検討。','tmd',['basic','tmd_probe','splint','articulating'],70),
+  'tmd|bruxism|subacute':d('ブラキシズム / 咬耗・顎関節への影響','歯の咬耗・顎関節雑音・筋痛が複合。スプリント療法と咬合管理。歯の保護が重要。','tmd',['basic','tmd_probe','splint','articulating'],70),
+  'tmd|bruxism|chronic': d('慢性ブラキシズム関連障害','長期の歯ぎしりによる咬耗・顎関節変性・筋肥大。包括的な咬合管理と定期的なスプリント評価が必要。','tmd',['basic','tmd_probe','splint','articulating','xray'],70),
+  'tmd|bruxism|unknown': d('ブラキシズム疑い（経過不明）','歯の咬耗・頬粘膜の咬傷・舌の圧痕を確認。スプリント療法を検討。','tmd',['basic','tmd_probe','splint'],55),
+
+  'tmd|deviation|acute':   d('顎偏位 / 急性咬合変化','急な咬み合わせの変化・偏位。外傷・急性関節炎・筋スパズムを鑑別。咬合紙で接触状態を確認。','tmd',['basic','tmd_probe','articulating'],65),
+  'tmd|deviation|subacute':d('顎偏位 / 咬合不調和','開閉口時の偏位。円板転位または筋アンバランスが原因のことが多い。スプリント・咬合調整を検討。','tmd',['basic','tmd_probe','articulating','splint'],65),
+  'tmd|deviation|chronic': d('慢性顎偏位 / 骨格性変化','慢性的な偏位は骨格的変化・関節変性の可能性。X線・CT評価と専門医紹介を検討。','tmd',['basic','tmd_probe','articulating','xray'],65),
+  'tmd|deviation|unknown': d('顎偏位（経過不明）','開口・閉口時の偏位の方向・量を記録。筋性か関節性かの鑑別が必要。','tmd',['basic','tmd_probe'],50),
+
+  // ── 義歯・補綴 ──
+  'denture|sore_spot|acute':    d('義歯性褥瘡（急性）','装着直後の粘膜発赤・潰瘍。床縁・辺縁の圧迫点を確認。早急な調整が必要。','denture',['basic','pressure_indicator'],75),
+  'denture|sore_spot|subacute': d('義歯性褥瘡 / 不適合','数日続く粘膜痛。組織の変化に伴う不適合。床の適合・咬合の再評価が必要。','denture',['basic','pressure_indicator','articulating'],70),
+  'denture|sore_spot|chronic':  d('義歯性口内炎 / 慢性粘膜障害','長期の粘膜刺激。カンジダ感染の合併も確認。床の清掃指導と義歯の適合評価。','denture',['basic','pressure_indicator'],70),
+  'denture|sore_spot|unknown':  d('義歯性粘膜障害（経過不明）','圧迫部位の特定が必要。圧指示薬で当たりを確認し調整。粘膜の状態も評価。','denture',['basic','pressure_indicator'],55),
+
+  'denture|retention|acute':    d('義歯の維持力低下（急性）','急な外れは義歯の変形・破損・クラスプ破折を確認。吸着義歯なら床辺縁の密着を確認。','denture',['basic'],70),
+  'denture|retention|subacute': d('義歯維持不良 / 顎堤吸収','徐々に外れやすくなった場合は顎堤吸収の進行。リライン（裏装）の検討。','denture',['basic','xray'],70),
+  'denture|retention|chronic':  d('顎堤著明吸収 / 義歯の老朽化','長期経過による顎堤の大幅な吸収。義歯の作り直しが必要な可能性。','denture',['basic','xray'],75),
+  'denture|retention|unknown':  d('義歯維持不良（経過不明）','維持力低下の原因を特定。クラスプ・床適合・顎堤の状態を確認。','denture',['basic'],50),
+
+  'denture|occlusion|acute':    d('咬合不整（急性）','急な咬み合わせの変化。人工歯の脱落・欠け・義歯の変形を確認。咬合紙で接触を評価。','denture',['basic','articulating'],70),
+  'denture|occlusion|subacute': d('咬合高径の変化 / 義歯沈下','徐々に咬み合わせが変化。顎堤吸収による義歯の沈下。咬合の再構成が必要。','denture',['basic','articulating','xray'],70),
+  'denture|occlusion|chronic':  d('垂直的顎間関係の変化','長期の義歯使用による咬合高径の喪失。顔貌変化・顎関節症状も確認。義歯の作り直しを検討。','denture',['basic','articulating','xray'],75),
+  'denture|occlusion|unknown':  d('咬合トラブル（経過不明）','咬合紙で接触状態を確認。早期接触・咬合干渉の有無を評価。','denture',['basic','articulating'],50),
+
+  'denture|fracture|acute':     d('義歯床・人工歯の破折','破折片の有無を確認（誤飲に注意）。修理可能か評価。重大な破折は作り直しも検討。','denture',['basic'],80),
+  'denture|fracture|subacute':  d('義歯の亀裂・修理後再破折','繰り返す破折は咬合力・床の厚みを確認。強化レジンや金属補強の検討。','denture',['basic','articulating'],70),
+  'denture|fracture|chronic':   d('老朽化義歯の破折','長期使用による材料劣化。修理より義歯の作り直しが適切な場合が多い。','denture',['basic'],70),
+  'denture|fracture|unknown':   d('義歯破折（経過不明）','破折の状態・範囲を確認。修理対応か再製作かを判断。誤飲の可能性も確認。','denture',['basic'],65),
+
+  'denture|clasp|acute':        d('クラスプ変形・破折（急性）','鉤歯への過大な力が原因のことが多い。クラスプの修正・交換。鉤歯の状態も確認。','denture',['basic'],75),
+  'denture|clasp|subacute':     d('クラスプ疲労破折','繰り返しの着脱による金属疲労。新しいクラスプへの交換が必要。設計の見直しも検討。','denture',['basic'],70),
+  'denture|clasp|chronic':      d('クラスプの慢性的な不適合','長期使用で鉤歯の形態変化や摩耗が原因。義歯全体の適合も再評価。','denture',['basic','xray'],65),
+  'denture|clasp|unknown':      d('クラスプトラブル（経過不明）','クラスプの変形・破折・緩みを確認。鉤歯に問題がないかも評価。','denture',['basic'],55),
+
+  'denture|tooth_loss|acute':   d('人工歯の脱落','脱落した人工歯の保管を確認（再接着可能な場合あり）。誤飲の有無も確認。','denture',['basic'],80),
+  'denture|tooth_loss|subacute':d('人工歯の摩耗・脱落','接着不良または咬合力過大。人工歯の再接着または交換。咬合調整も実施。','denture',['basic','articulating'],70),
+  'denture|tooth_loss|chronic': d('人工歯の著明な摩耗','長期使用による咬耗。咬合高径の喪失を確認。義歯の作り直しを検討。','denture',['basic','articulating'],70),
+  'denture|tooth_loss|unknown': d('人工歯トラブル（経過不明）','脱落・摩耗の状態を確認。誤飲の可能性も確認し、適切な対処を検討。','denture',['basic'],60),
+
+  'denture|hygiene|acute':      d('義歯の汚染・急性口臭','急な口臭は義歯性口内炎やカンジダ感染の可能性。清掃指導と抗真菌薬を検討。','denture',['basic'],65),
+  'denture|hygiene|subacute':   d('義歯の清掃不良','プラーク・歯石・着色の付着。義歯清掃指導とプロフェッショナルクリーニング。','denture',['basic'],70),
+  'denture|hygiene|chronic':    d('慢性的な義歯汚染 / 義歯性口内炎','長期の清掃不良。カンジダ性口内炎の合併が多い。清掃指導・抗真菌処置・義歯適合の再評価。','denture',['basic'],70),
+  'denture|hygiene|unknown':    d('義歯の衛生問題（経過不明）','義歯の汚染状態を確認。清掃方法の指導と必要に応じて専門的なクリーニング。','denture',['basic'],55),
+
+  'denture|phonetics|acute':    d('発音障害（急性）','義歯装着直後の発音不良。咬合高径・床の厚み・前歯の位置を確認。慣れが必要な場合も多い。','denture',['basic','articulating'],65),
+  'denture|phonetics|subacute': d('発音不良 / 義歯不適合','徐々に悪化した発音障害。義歯の沈下・変形を確認。口蓋部の床の形態も評価。','denture',['basic','articulating'],65),
+  'denture|phonetics|chronic':  d('慢性的な発音困難','長期の義歯使用による発音習慣の問題。義歯の適合・形態を再評価し必要なら作り直し。','denture',['basic','articulating'],65),
+  'denture|phonetics|unknown':  d('発音トラブル（経過不明）','義歯の適合・咬合高径・床形態を確認。発音練習が必要な場合もある。','denture',['basic'],50),
+
+  'denture|prosth_off|acute':    d('補綴物脱離（急性）','クラウン・インレー・ブリッジの脱離。脱離した補綴物を保管してもらう。支台歯の状態・う蝕の有無を確認。仮着または再装着を検討。','denture',['basic','caries_detect','articulating'],80),
+  'denture|prosth_off|subacute': d('補綴物脱離（数日経過）','脱離から時間が経過している場合は支台歯の移動・咬合変化に注意。補綴物が変形・破損していないか確認してから再装着を検討。','denture',['basic','caries_detect','articulating','xray'],75),
+  'denture|prosth_off|chronic':  d('補綴物脱離（長期経過）','長期間未装着の場合、支台歯の移動・対合歯の挺出が起きている可能性。そのまま再装着できないケースも。X線で支台歯の状態を確認。','denture',['basic','caries_detect','xray','articulating'],75),
+  'denture|prosth_off|unknown':  d('補綴物脱離（経過不明）','脱離の時期が不明。支台歯に二次う蝕・破折がないか確認。補綴物の保管状態も確認。','denture',['basic','caries_detect','xray'],60),
+  // 補管チェック結果別
+  'denture|prosth_off|prosth_in':  d('補綴物脱離（補管内）','補管期間内のため、補綴物・支台歯に問題がなければ再装着が可能。支台歯の二次う蝕・破折・適合を確認して先生に報告。補綴物は保管しておく。','denture',['basic','caries_detect','articulating'],85),
+  'denture|prosth_off|prosth_out': d('補綴物脱離（補管切れ・再製作推奨）','補管期間を超えているため原則再製作。症状がなくてもファイバーコアからやり直しを検討。支台歯の状態をX線で確認して先生に報告。','denture',['basic','caries_detect','xray','articulating'],85),
+};
+
+// X線所見による診断精度・内容の上書きルール
+// returns { titleSuffix, descExtra, confidenceDelta, instrumentsAdd }
+function applyXrayFindings(chief, detail, findings) {
+  if (!findings || findings.length === 0) return null;
+  const has = v => findings.includes(v);
+  let titleSuffix = '', descExtra = '', delta = 0, add = [];
+
+  // 根尖透過像
+  if (has('periapical_rl')) {
+    titleSuffix = '（根尖透過像確認）';
+    descExtra = '根尖部に透過像あり。根尖性歯周炎または歯根嚢胞を強く示唆。根管治療または外科的処置を検討。';
+    delta = 20; add.push('xray');
+  }
+  // 大きな透過像→嚢胞疑い
+  if (has('large_rl')) {
+    titleSuffix = '（大型透過像・嚢胞疑い）';
+    descExtra = '透過像が大きく歯根嚢胞の可能性が高い。外科的摘出または根管治療後の経過観察が必要。';
+    delta = 20; add.push('xray');
+  }
+  // 硬化像（慢性を支持）
+  if (has('periapical_ro')) {
+    titleSuffix = '（根尖硬化像）';
+    descExtra = '根尖部に不透過像（硬化像）あり。慢性根尖性歯周炎や骨硬化を示唆。急性転化に注意。';
+    delta = 15;
+  }
+  // う蝕が歯髄近接
+  if (has('caries_near_pulp')) {
+    titleSuffix = '（歯髄近接）';
+    descExtra = '残存象牙質が薄く歯髄に近接。覆髄処置または根管治療の適応を慎重に判断。';
+    delta = 20; add.push('pulp_test');
+  }
+  // う蝕が歯髄に達する
+  if (has('caries_into_pulp') || has('caries_mid') && has('caries_near_pulp')) {
+    titleSuffix = '（歯髄穿通疑い）';
+    descExtra = 'う蝕が歯髄に達している可能性が高い。根管治療が必要な可能性が高く、歯髄診断を実施。';
+    delta = 25; add.push('pulp_test','percussion');
+  }
+  // 水平性骨吸収
+  if (has('horizontal_bl')) {
+    titleSuffix = '（水平性骨吸収）';
+    descExtra = '全体的な水平性骨吸収を確認。慢性歯周炎のパターン。SRPと定期的なメインテナンスが重要。';
+    delta = 20; add.push('curette');
+  }
+  // 垂直性骨吸収
+  if (has('vertical_bl')) {
+    titleSuffix = '（垂直性骨吸収）';
+    descExtra = '垂直性骨吸収あり。局所的な重度歯周炎または咬合性外傷の関与を示唆。歯周外科の適応を検討。';
+    delta = 20; add.push('curette');
+  }
+  // 根分岐部透過像
+  if (has('furcation_rl')) {
+    titleSuffix = '（根分岐部病変）';
+    descExtra = '根分岐部に透過像あり。Class II〜III病変の可能性。保存可能か慎重に判断。';
+    delta = 20; add.push('perio_probe','curette');
+  }
+  // 骨内病変
+  if (has('bone_lesion_rl')) {
+    titleSuffix = '（骨内透過像）';
+    descExtra = '骨内に透過像あり。嚢胞・腫瘍・歯原性感染の可能性。CT撮影と専門医紹介を強く推奨。';
+    delta = 25;
+  }
+  if (has('bone_lesion_ro')) {
+    titleSuffix = '（骨内不透過像）';
+    descExtra = '骨内に不透過像あり。骨腫・緻密性骨炎・異物などを鑑別。専門医紹介を検討。';
+    delta = 20;
+  }
+  // 顎関節症用X線所見
+  if (has('tmd_sclerosis')) {
+    titleSuffix = '（関節硬化像）';
+    descExtra = '関節腔の狭小化・骨硬化像を確認。変形性顎関節症（骨関節症）への進行を示唆。CT・MRIによる精密評価と専門医紹介を検討。';
+    delta = 20;
+  }
+  if (has('condyle_resorption')) {
+    titleSuffix = '（下顎頭吸収）';
+    descExtra = '下顎頭の吸収・変形あり。進行性骨吸収の可能性。特に若年女性では特発性下顎頭吸収（ICR）に注意。専門医紹介が必要。';
+    delta = 25;
+  }
+  if (has('tmd_normal')) {
+    descExtra = 'パノラマ上では骨変化は確認されなかった。軟組織（円板・靭帯）の問題はMRIでないと評価できない。臨床症状を重視して対応。';
+    delta = 10;
+  }
+
+  // 義歯用X線所見
+  if (has('ridge_resorption')) {
+    titleSuffix = '（顎堤吸収確認）';
+    descExtra = '顎堤の著明な吸収を確認。義歯の不適合・沈下の原因となる。リラインまたは義歯の作り直しを検討。';
+    delta = 20;
+  }
+  if (has('abutment_issue')) {
+    titleSuffix = '（支台歯に問題あり）';
+    descExtra = '残存歯（支台歯）にう蝕または骨吸収あり。義歯の設計変更が必要な可能性。天然歯の治療を優先。';
+    delta = 20; add.push('perio_probe','pulp_test');
+  }
+
+  // 正常所見→診断を限定
+  if (has('normal_apex') || has('normal_bone') || has('normal_bone_xray') || has('no_caries_xray') || has('normal_denture_xray')) {
+    descExtra = 'X線上で明確な病変は確認されなかった。臨床症状と合わせて総合的に判断。他の検査（歯髄診断・ポケット検査）を重視。';
+    delta = 10;
+  }
+
+  return { titleSuffix, descExtra, delta, instrumentsAdd: add };
+}
+
+const instrumentDB = {
+  basic:         { icon: '🔦', name: '基本セット', use: 'ミラー・ピンセット・探針。全診察で使用。' },
+  perio_probe:   { icon: '📏', name: 'ペリオプローブ', use: 'ポケット深度・アタッチメント・BOPの測定。' },
+  pulp_test:     { icon: '❄️', name: '歯髄診断器具', use: '冷刺激（塩化エチル）・電気歯髄診断装置。歯髄の生死を判定。' },
+  percussion:    { icon: '🔨', name: '打診・圧診', use: 'ミラーの柄などで打診。根尖性歯周炎・破折の補助診断。' },
+  xray:          { icon: '🩻', name: 'X線撮影', use: 'デンタルX線・パノラマ。骨吸収・う蝕・根尖病変の確認。' },
+  scaler:        { icon: '🔧', name: 'スケーラー', use: '超音波・手用スケーラー。歯石・プラーク除去。' },
+  curette:       { icon: '🪝', name: 'キュレット', use: 'グレーシーキュレット。SRP（根面デブライドメント）に使用。' },
+  caries_detect: { icon: '🔎', name: 'う蝕検知器具', use: 'う蝕検知液・ダイアグノデント。う蝕範囲の確認。' },
+  excavator:     { icon: '🥄', name: 'エキスカベーター', use: '軟化象牙質の除去。う蝕窩洞形成に使用。' },
+  sensitivity:   { icon: '💧', name: '知覚過敏検査器具', use: 'エアシリンジ・冷水。知覚過敏の誘発試験。' },
+  pressure_indicator: { icon: '🖌️', name: '圧指示薬', use: 'プレッシャーインジケーター。義歯の当たり（圧迫点）を可視化。' },
+  articulating:  { icon: '📄', name: '咬合紙・咬合調整', use: '咬合紙で早期接触・咬合干渉を確認。バー・ストーンで咬合調整までセットで実施。' },
+  tmd_probe:     { icon: '🖐️', name: '顎関節触診・開口量計測', use: '関節部・咀嚼筋の圧痛確認。開口量（正常40mm以上）・偏位を計測。' },
+  splint:        { icon: '😁', name: 'スプリント（マウスピース）', use: '顎関節症・ブラキシズム向けのオクルーザルスプリント。作製・調整・経過観察。' },
+};
+
+const typeLabels = {
+  caries:     { label: 'う蝕・歯質疾患',   bg: 'var(--green-light)',  color: 'var(--teal)' },
+  pulpitis:   { label: '歯髄疾患・根管',   bg: 'var(--coral-light)', color: 'var(--coral)' },
+  perio:      { label: '歯周疾患',         bg: 'var(--green-light)', color: 'var(--teal)' },
+  periapical: { label: '根尖性歯周炎',     bg: 'var(--amber-light)', color: 'var(--amber)' },
+  mucosal:    { label: '粘膜疾患',         bg: 'var(--purple-light)',color: 'var(--purple)' },
+  urgent:     { label: '⚠️ 緊急・要紹介', bg: 'var(--red-light)',   color: 'var(--red)' },
+  denture:    { label: '義歯・補綴トラブル', bg: 'var(--amber-light)', color: 'var(--amber)' },
+  tmd:        { label: '顎関節症（TMD）',   bg: 'var(--purple-light)', color: 'var(--purple)' },
+};
+
+const confidenceColors = {
+  high:   '#1D9E75',
+  medium: '#BA7517',
+  low:    '#9a9895',
+};
+
+// ── State ─────────────────────────────────────────────────────────
+let answers = {};   // { chief, detail, duration, xray, xray_finding (array) }
+let currentStep = 0;
+// step indices: 0=chief,1=detail,2=duration,3=xray,4=xray_finding,5=result
+
+const TOTAL_STEPS = 5; // 0-4 question steps, result shown at step 5
+
+// ── Nav ───────────────────────────────────────────────────────────
+function buildNav() {
+  const nav = document.getElementById('stepNav');
+  nav.innerHTML = '';
+  const labels = ['S1','S2','S3','S4','S5'];
+  const titles = ['主訴','詳細','経過','X線','像の特徴'];
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const dot = document.createElement('div');
+    const isDone = i < currentStep;
+    const isActive = i === currentStep;
+    const isSkipped = i === 4 && answers.xray === 'no';
+    dot.className = 'step-dot' + (isActive ? ' active' : isDone ? ' done' : isSkipped ? ' skipped' : '');
+    if (isDone) dot.classList.add('clickable');
+    dot.textContent = labels[i];
+    dot.title = titles[i];
+    if (isDone) dot.onclick = () => { currentStep = i; render(); };
+    nav.appendChild(dot);
+    if (i < TOTAL_STEPS - 1) { const sep = document.createElement('div'); sep.className = 'step-sep'; nav.appendChild(sep); }
+  }
+}
+
+// ── Step builders ─────────────────────────────────────────────────
+function buildStep0() {
+  return buildSimpleStep(0, STEPS[0], 'chief');
+}
+
+function buildStep1() {
+  const chief = answers.chief;
+  const cfg = chief && detailMap[chief]
+    ? { ...STEPS[1], question: detailMap[chief].q, options: detailMap[chief].opts }
+    : STEPS[1];
+  return buildSimpleStep(1, cfg, 'detail');
+}
+
+function buildStep2() {
+  // 補綴物脱離の場合は専用フロー（補綴の種類を聞く）
+  if (answers.chief === 'denture' && answers.detail === 'prosth_off') {
+    const div = document.createElement('div');
+    div.className = 'panel' + (currentStep === 2 ? ' active' : '');
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.innerHTML = `<div class="step-label">ステップ 3</div><div class="question">外れた補綴物の種類はどれですか？</div>`;
+    const opts = document.createElement('div');
+    opts.className = 'options';
+    const prosthTypes = [
+      { icon: '👑', text: 'クラウン（被せ物）', value: 'crown' },
+      { icon: '🔲', text: 'インレー・アンレー（詰め物）', value: 'inlay' },
+      { icon: '🌉', text: 'ブリッジ', value: 'bridge' },
+      { icon: '❓', text: 'わからない', value: 'unknown_type' },
+    ];
+    prosthTypes.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn' + (answers.prosth_type === opt.value ? ' selected' : '');
+      btn.innerHTML = `<span class="opt-icon">${opt.icon}</span><span>${opt.text}</span>`;
+      btn.onclick = () => {
+        answers.prosth_type = opt.value;
+        delete answers.prosth_age; delete answers.duration; delete answers.xray; delete answers.xray_finding;
+        opts.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        nextBtn.disabled = false;
+      };
+      opts.appendChild(btn);
+    });
+    card.appendChild(opts);
+    const navRow = document.createElement('div');
+    navRow.className = 'nav-row';
+    const back = document.createElement('button');
+    back.className = 'btn'; back.textContent = '← 戻る';
+    back.onclick = () => { currentStep--; render(); };
+    navRow.appendChild(back);
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'btn btn-primary'; nextBtn.textContent = '次へ →';
+    nextBtn.disabled = !answers.prosth_type;
+    nextBtn.onclick = () => { if (!answers.prosth_type) return; currentStep = 25; render(); }; // step 2.5
+    navRow.appendChild(nextBtn);
+    div.appendChild(card); div.appendChild(navRow);
+    return div;
+  }
+  return buildSimpleStep(2, STEPS[2], 'duration');
+}
+
+function buildStep2_5() {
+  // 補綴物脱離：装着時期を聞く（補管チェック）
+  const div = document.createElement('div');
+  div.className = 'panel' + (currentStep === 25 ? ' active' : '');
+
+  const type = answers.prosth_type;
+  // 補管期間：crown/bridge=2年、inlay/unknown_type=6ヶ月（保守的に）
+  const isCrownBridge = type === 'crown' || type === 'bridge';
+  const warrantyLabel = isCrownBridge ? '2年' : '6ヶ月';
+  const typeLabel = { crown:'クラウン', inlay:'インレー・アンレー', bridge:'ブリッジ', unknown_type:'補綴物' }[type] || '補綴物';
+
+  const card = document.createElement('div');
+  card.className = 'question-card';
+  card.innerHTML = `<div class="step-label">ステップ 3-2</div><div class="question">${typeLabel}を入れたのはいつ頃ですか？<br><span style="font-size:12px;color:var(--text-tertiary);font-weight:400">補管期間：${typeLabel === 'インレー・アンレー' ? 'インレー6ヶ月' : typeLabel === 'クラウン' ? 'クラウン2年' : typeLabel === 'ブリッジ' ? 'ブリッジ2年' : '6ヶ月〜2年'}</span></div>`;
+
+  const opts = document.createElement('div');
+  opts.className = 'options';
+
+  let ageOpts;
+  if (isCrownBridge) {
+    ageOpts = [
+      { icon: '✅', text: '2年以内（補管内）', value: 'in_warranty' },
+      { icon: '📅', text: '2年以上前（補管切れ）', value: 'out_warranty' },
+      { icon: '❓', text: 'わからない', value: 'unknown_age' },
+    ];
+  } else {
+    ageOpts = [
+      { icon: '✅', text: '6ヶ月以内（補管内）', value: 'in_warranty' },
+      { icon: '📅', text: '6ヶ月以上前（補管切れ）', value: 'out_warranty' },
+      { icon: '❓', text: 'わからない', value: 'unknown_age' },
+    ];
+  }
+
+  ageOpts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn' + (answers.prosth_age === opt.value ? ' selected' : '');
+    btn.innerHTML = `<span class="opt-icon">${opt.icon}</span><span>${opt.text}</span>`;
+    btn.onclick = () => {
+      answers.prosth_age = opt.value;
+      // 補管切れ・不明はそのまま結果へ、補管内は症状確認へ
+      opts.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      nextBtn.disabled = false;
+    };
+    opts.appendChild(btn);
+  });
+  card.appendChild(opts);
+
+  const note = document.createElement('div');
+  note.className = 'skip-note';
+  note.textContent = '📋 補管内かつ補綴物・支台歯に問題なければ再装着。補管切れの場合はファイバーコアからやり直しを検討。';
+  card.appendChild(note);
+
+  const navRow = document.createElement('div');
+  navRow.className = 'nav-row';
+  const back = document.createElement('button');
+  back.className = 'btn'; back.textContent = '← 戻る';
+  back.onclick = () => { currentStep = 2; render(); };
+  navRow.appendChild(back);
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'btn btn-primary'; nextBtn.textContent = '診断を見る →';
+  nextBtn.disabled = !answers.prosth_age;
+  nextBtn.onclick = () => {
+    if (!answers.prosth_age) return;
+    // 補綴物脱離は経過・X線も使う → S3(duration)へ
+    answers.duration = answers.prosth_age === 'in_warranty' ? 'prosth_in' : answers.prosth_age === 'out_warranty' ? 'prosth_out' : 'unknown';
+    currentStep = 3; render();
+  };
+  navRow.appendChild(nextBtn);
+  div.appendChild(card); div.appendChild(navRow);
+  return div;
+}
+
+function buildStep3() {
+  return buildSimpleStep(3, STEPS[3], 'xray', () => {
+    // skip note
+    const note = document.createElement('div');
+    note.className = 'skip-note';
+    note.textContent = '📱 電話対応中など撮影できない場合は「なし」を選ぶと症状情報のみで診断補助します。';
+    return note;
+  });
+}
+
+function buildStep4() {
+  const chief = answers.chief;
+  const detail = answers.detail;
+  const group = getXrayGroup(chief, detail);
+  const opts = xrayFindingMap[group] || xrayFindingMap['pain_pulp'];
+  const cfg = { ...STEPS[4], options: opts };
+
+  const div = document.createElement('div');
+  div.className = 'panel' + (currentStep === 4 ? ' active' : '');
+
+  const card = document.createElement('div');
+  card.className = 'question-card';
+  card.innerHTML = `<div class="step-label">ステップ 5</div><div class="question">${cfg.question}</div>`;
+
+  const opts_el = document.createElement('div');
+  opts_el.className = 'options';
+  const selected = new Set(answers.xray_finding || []);
+
+  cfg.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn' + (selected.has(opt.value) ? ' selected' : '');
+    btn.innerHTML = `<span class="opt-icon">${opt.icon}</span><span>${opt.text}</span>`;
+    btn.onclick = () => {
+      if (selected.has(opt.value)) { selected.delete(opt.value); btn.classList.remove('selected'); btn.querySelector('.opt-icon').style.background=''; btn.querySelector('.opt-icon').style.borderColor=''; }
+      else { selected.add(opt.value); btn.classList.add('selected'); }
+      answers.xray_finding = [...selected];
+      nextBtn.disabled = selected.size === 0;
+    };
+    opts_el.appendChild(btn);
+  });
+  card.appendChild(opts_el);
+
+  const note = document.createElement('div');
+  note.className = 'skip-note';
+  note.textContent = '複数選択できます。該当するものをすべて選んでください。';
+  card.appendChild(note);
+
+  const navRow = document.createElement('div');
+  navRow.className = 'nav-row';
+  const back = document.createElement('button');
+  back.className = 'btn'; back.textContent = '← 戻る';
+  back.onclick = () => { currentStep--; render(); };
+  navRow.appendChild(back);
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'btn btn-primary';
+  nextBtn.textContent = '診断を見る →';
+  nextBtn.disabled = !answers.xray_finding || answers.xray_finding.length === 0;
+  nextBtn.onclick = () => { currentStep = 5; render(); };
+  navRow.appendChild(nextBtn);
+
+  div.appendChild(card);
+  div.appendChild(navRow);
+  return div;
+}
+
+function buildSimpleStep(idx, cfg, key, extraFn) {
+  const div = document.createElement('div');
+  div.className = 'panel' + (idx === currentStep ? ' active' : '');
+
+  const card = document.createElement('div');
+  card.className = 'question-card';
+  card.innerHTML = `<div class="step-label">ステップ ${idx + 1}</div><div class="question">${cfg.question || ''}</div>`;
+
+  const opts = document.createElement('div');
+  opts.className = 'options';
+  (cfg.options || []).forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn' + (answers[key] === opt.value ? ' selected' : '');
+    btn.innerHTML = `<span class="opt-icon">${opt.icon}</span><span>${opt.text}</span>`;
+    btn.onclick = () => {
+      answers[key] = opt.value;
+      // reset downstream answers when upstream changes
+      if (key === 'chief') { delete answers.detail; delete answers.duration; delete answers.xray; delete answers.xray_finding; }
+      if (key === 'detail') { delete answers.duration; delete answers.xray; delete answers.xray_finding; }
+      if (key === 'duration') { delete answers.xray; delete answers.xray_finding; }
+      if (key === 'xray') { delete answers.xray_finding; }
+      opts.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      nextBtn.disabled = false;
+    };
+    opts.appendChild(btn);
+  });
+  card.appendChild(opts);
+  if (extraFn) { const extra = extraFn(); if (extra) card.appendChild(extra); }
+
+  const navRow = document.createElement('div');
+  navRow.className = 'nav-row';
+  if (idx > 0) {
+    const back = document.createElement('button');
+    back.className = 'btn'; back.textContent = '← 戻る';
+    back.onclick = () => { currentStep--; render(); };
+    navRow.appendChild(back);
+  }
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'btn btn-primary';
+
+  // determine next step
+  nextBtn.onclick = () => {
+    if (!answers[key]) return;
+    if (key === 'xray' && answers.xray === 'no') { currentStep = 5; } // skip xray_finding
+    else { currentStep = idx + 1; }
+    render();
+  };
+
+  const isLast = idx === 3 && false; // step 3 (xray) is never the last
+  nextBtn.textContent = '次へ →';
+  nextBtn.disabled = !answers[key];
+  navRow.appendChild(nextBtn);
+
+  div.appendChild(card);
+  div.appendChild(navRow);
+  return div;
+}
+
+// ── Result ────────────────────────────────────────────────────────
+// ── Medication DB ─────────────────────────────────────────────────
+const medDB = {
+  sawashirin:   { name: 'サワシリン錠250', icon: '💊', detail: 'アモキシシリン250mg｜抗菌薬（成人）｜通常1回1錠・1日3〜4回' },
+  azithro:      { name: 'ジスロマック', icon: '💊', detail: 'アジスロマイシン｜抗菌薬（小児・成人）｜用量は体重・年齢により異なる' },
+  karonar:      { name: 'カロナール', icon: '🩹', detail: 'アセトアミノフェン｜鎮痛・解熱｜通常1回500mg・1日3〜4回（食後）' },
+  chloro:       { name: 'クロロール錠', icon: '🩹', detail: 'クロルフェニラミン60/200mg｜抗ヒスタミン・鎮痛補助｜用量は医師指示による' },
+  dex_oint:     { name: 'デキサメタゾン軟膏0.1%', icon: '🧴', detail: '口腔粘膜用ステロイド軟膏｜アフタ・口内炎・扁平苔癬など｜1日数回患部に塗布' },
+};
+
+// 診断タイプ × 詳細 別の推奨薬マッピング
+// Key: type または chief|detail でより細かく指定可能
+function getMedications(chief, detail, type) {
+  const meds = [];
+
+  // 抗菌薬が必要なケース
+  const needsAbx = [
+    'abscess', 'periapical', 'perio'
+  ].includes(type) || (chief === 'abscess') ||
+    (chief === 'perio' && ['suppuration','acute_perio'].includes(detail));
+
+  // 鎮痛薬が必要なケース
+  const needsAnalgesic = [
+    'pulpitis','periapical','tmd'
+  ].includes(type) ||
+    (chief === 'pain' && ['lingering','spontaneous','percussion'].includes(detail)) ||
+    (chief === 'tmd') ||
+    (chief === 'abscess');
+
+  // 口腔粘膜ステロイドが必要なケース
+  const needsDex = type === 'mucosal' ||
+    (chief === 'lesion' && ['red_lesion','white_lesion'].includes(detail));
+
+  if (needsAbx) {
+    meds.push(medDB.sawashirin);
+    if (chief === 'abscess' || type === 'periapical') meds.push(medDB.azithro);
+  }
+  if (needsAnalgesic) {
+    meds.push(medDB.karonar);
+    if (chief === 'tmd' || type === 'tmd') meds.push(medDB.chloro);
+  }
+  if (needsDex) {
+    meds.push(medDB.dex_oint);
+  }
+  // 義歯性口内炎
+  if (chief === 'denture' && detail === 'hygiene') {
+    meds.push(medDB.dex_oint);
+  }
+
+  return meds;
+}
+
+function buildResult() {
+  const div = document.createElement('div');
+  div.className = 'panel' + (currentStep === 5 ? ' active' : '');
+
+  const baseKey = `${answers.chief}|${answers.detail}|${answers.duration}`;
+  const base = baseDx[baseKey];
+
+  if (!base) {
+    div.innerHTML = `<div class="question-card"><div class="question">診断データが見つかりませんでした。もう一度お試しください。</div></div>`;
+    const nr = document.createElement('div'); nr.className='nav-row';
+    const rb = document.createElement('button'); rb.className='btn'; rb.textContent='← 戻る'; rb.onclick=()=>{currentStep=4;render();}; nr.appendChild(rb);
+    div.appendChild(nr); return div;
+  }
+
+  // Apply xray findings overlay
+  const xrayOverlay = (answers.xray === 'yes' && answers.xray_finding && answers.xray_finding.length > 0)
+    ? applyXrayFindings(answers.chief, answers.detail, answers.xray_finding)
+    : null;
+
+  const finalTitle = base.title + (xrayOverlay ? xrayOverlay.titleSuffix : '');
+  const finalConfidence = Math.min(95, base.confidence + (xrayOverlay ? xrayOverlay.delta : 0));
+  const finalInstruments = [...new Set([...base.instruments, ...(xrayOverlay ? xrayOverlay.instrumentsAdd : [])])];
+
+  const typeInfo = typeLabels[base.type] || typeLabels.caries;
+  const confColor = finalConfidence >= 80 ? confidenceColors.high : finalConfidence >= 60 ? confidenceColors.medium : confidenceColors.low;
+  const confLabel = finalConfidence >= 80 ? '高' : finalConfidence >= 60 ? '中' : '低';
+
+  const panel = document.createElement('div');
+  panel.className = 'result-panel';
+
+  // Header
+  const header = document.createElement('div');
+  header.className = 'result-header';
+  header.innerHTML = `
+    <span class="diagnosis-badge" style="background:${typeInfo.bg};color:${typeInfo.color}">${typeInfo.label}</span>
+    <div class="result-title">${finalTitle}</div>
+    <div class="result-desc">${base.desc}</div>
+    ${xrayOverlay && xrayOverlay.descExtra ? `<div class="xray-finding"><strong>🩻 X線所見から</strong>${xrayOverlay.descExtra}</div>` : ''}
+    <div class="confidence-bar-wrap">
+      <div class="confidence-label">診断確度：${confLabel}（${finalConfidence}%）${answers.xray === 'yes' ? '　X線情報により精度向上' : answers.xray === 'no' ? '　X線撮影で精度が上がります' : ''}</div>
+      <div class="confidence-bar"><div class="confidence-fill" style="width:${finalConfidence}%;background:${confColor}"></div></div>
+    </div>
+  `;
+  panel.appendChild(header);
+
+  // Instruments
+  const instSec = document.createElement('div');
+  instSec.className = 'instruments-section';
+  instSec.innerHTML = `<div class="section-title">必要な器具・検査</div>`;
+  const grid = document.createElement('div');
+  grid.className = 'instrument-grid';
+  finalInstruments.forEach(k => {
+    const inst = instrumentDB[k];
+    if (!inst) return;
+    const c = document.createElement('div');
+    c.className = 'instrument-card';
+    c.innerHTML = `<span class="inst-icon">${inst.icon}</span><div><div class="inst-name">${inst.name}</div><div class="inst-use">${inst.use}</div></div>`;
+    grid.appendChild(c);
+  });
+  instSec.appendChild(grid);
+  panel.appendChild(instSec);
+
+  // Medications
+  const meds = getMedications(answers.chief, answers.detail, base.type);
+  if (meds.length > 0) {
+    const medSec = document.createElement('div');
+    medSec.className = 'med-section';
+    medSec.innerHTML = `<div class="section-title">投薬の目安</div>`;
+    meds.forEach(med => {
+      const c = document.createElement('div');
+      c.className = 'med-card';
+      c.innerHTML = `<div class="med-name">${med.icon} ${med.name}</div><div class="med-detail">${med.detail}</div>`;
+      medSec.appendChild(c);
+    });
+    const confirm = document.createElement('div');
+    confirm.className = 'med-confirm';
+    confirm.textContent = '⚠️ 必ず先生に確認してから処方してください';
+    medSec.appendChild(confirm);
+    panel.appendChild(medSec);
+  }
+
+  // Path summary
+  const pathDiv = document.createElement('div');
+  pathDiv.className = 'summary-path';
+  const c1 = STEPS[0].options.find(o => o.value === answers.chief);
+  const c2 = (detailMap[answers.chief]?.opts || []).find(o => o.value === answers.detail);
+  const c3 = STEPS[2].options.find(o => o.value === answers.duration);
+  const c4 = answers.xray === 'yes' ? 'X線あり' : answers.xray === 'no' ? 'X線なし' : '';
+  const c5 = answers.xray_finding ? answers.xray_finding.length + '件の所見選択' : '';
+  pathDiv.textContent = `診断経路: ${c1?.text||''} → ${c2?.text||''} → ${c3?.text||''} → ${c4}${c5 ? ' / '+c5 : ''}`;
+  panel.appendChild(pathDiv);
+
+  div.appendChild(panel);
+
+  // Nav
+  const navRow = document.createElement('div');
+  navRow.className = 'nav-row';
+  const back = document.createElement('button');
+  back.className = 'btn'; back.textContent = '← 戻る';
+  back.onclick = () => { currentStep = answers.xray === 'no' ? 3 : 4; render(); };
+  navRow.appendChild(back);
+  const reset = document.createElement('button');
+  reset.className = 'btn'; reset.style.marginLeft='auto'; reset.textContent = '最初からやり直す';
+  reset.onclick = () => { answers = {}; currentStep = 0; render(); };
+  navRow.appendChild(reset);
+  div.appendChild(navRow);
+
+  return div;
+}
+
+// ── Render ────────────────────────────────────────────────────────
+function render() {
+  buildNav();
+  const container = document.getElementById('panels');
+  container.innerHTML = '';
+  container.appendChild(buildStep0());
+  container.appendChild(buildStep1());
+  container.appendChild(buildStep2());
+  container.appendChild(buildStep2_5());
+  container.appendChild(buildStep3());
+  container.appendChild(buildStep4());
+  container.appendChild(buildResult());
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', render);
+} else {
+  render();
+}
+</script>
+</body>
+</html>
